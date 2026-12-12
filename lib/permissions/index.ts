@@ -27,7 +27,10 @@ export type PermissionAction =
   | 'audit:view'
   | 'improvement:view'
   | 'improvement:approve'
-  | 'tools:approve';
+  | 'tools:approve'
+  | 'cases:view'
+  | 'cases:manage'
+  | 'support:configure';
 
 const ROLE_PERMISSIONS: Record<WorkspaceRole, PermissionAction[]> = {
   OWNER: [
@@ -58,6 +61,9 @@ const ROLE_PERMISSIONS: Record<WorkspaceRole, PermissionAction[]> = {
     'improvement:view',
     'improvement:approve',
     'tools:approve',
+    'cases:view',
+    'cases:manage',
+    'support:configure',
   ],
   ADMIN: [
     'workspace:manage',
@@ -84,6 +90,9 @@ const ROLE_PERMISSIONS: Record<WorkspaceRole, PermissionAction[]> = {
     'improvement:view',
     'improvement:approve',
     'tools:approve',
+    'cases:view',
+    'cases:manage',
+    'support:configure',
   ],
   OPERATOR: [
     'calls:view',
@@ -97,9 +106,11 @@ const ROLE_PERMISSIONS: Record<WorkspaceRole, PermissionAction[]> = {
     'outbound:execute',
     'analytics:view',
     'improvement:view',
+    'cases:view',
+    'cases:manage',
   ],
-  ANALYST: ['calls:view', 'campaigns:view', 'analytics:view', 'improvement:view'],
-  VIEWER: ['calls:view', 'campaigns:view', 'analytics:view', 'improvement:view'],
+  ANALYST: ['calls:view', 'campaigns:view', 'analytics:view', 'improvement:view', 'cases:view'],
+  VIEWER: ['calls:view', 'campaigns:view', 'analytics:view', 'improvement:view', 'cases:view'],
 };
 
 export function hasPermission(role: WorkspaceRole, action: PermissionAction): boolean {

@@ -404,6 +404,10 @@ model Workspace {
   conversations            Conversation[]
   providerEvents           ProviderEvent[]
   backgroundJobs           BackgroundJob[]
+  supportCases             SupportCase[]
+  supportQueues            SupportQueue[]
+  slaPolicies              SlaPolicy[]
+  caseNotes                CaseNote[]
 
   @@map("workspaces")
 }
@@ -1814,4 +1818,130 @@ model DemoStoredResponse {
   @@index([sessionId, createdAt])
   @@index([consumed, expiresAt])
   @@map("demo_stored_responses")
+}
+
+enum CasePriority {
+  URGENT
+  HIGH
+  NORMAL
+  LOW
+}
+
+enum CaseStatus {
+  NEW
+  OPEN
+  PENDING_CUSTOMER
+  ON_HOLD
+  RESOLVED
+  CLOSED
+}
+
+enum CaseNoteVisibility {
+  INTERNAL
+  PUBLIC
+}
+
+/// A team that works a class of cases (billing, technical, onboarding...).
+model SupportQueue {
+  id          String        @id @default(cuid())
+  workspaceId String
+  name        String
+  skills      String[]
+  isDefault   Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  cases       SupportCase[]
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId])
+  @@map("support_queues")
+}
+
+/// Response and resolution targets for one priority, in business minutes.
+model SlaPolicy {
+  id                   String        @id @default(cuid())
+  workspaceId          String
+  name                 String
+  priority             CasePriority
+  firstResponseMinutes Int
+  resolutionMinutes    Int
+  atRiskPercent        Int           @default(80)
+  timeZone             String
+  /// { "1": [{ "start": "09:00", "end": "17:00" }], ... } keyed by weekday, 0 = Sunday
+  businessHours        Json
+  holidays             String[]
+  active               Boolean       @default(true)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  workspace            Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  cases                SupportCase[]
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId, priority, active])
+  @@map("sla_policies")
+}
+
+/// A customer issue tracked to resolution, with SLA clocks and ownership.
+model SupportCase {
+  id                      String        @id @default(cuid())
+  workspaceId             String
+  reference               String
+  subject                 String
+  description             String?
+  status                  CaseStatus    @default(NEW)
+  priority                CasePriority  @default(NORMAL)
+  priorityReasons         String[]
+  channel                 String?
+  tags                    String[]
+  contactId               String?
+  conversationId          String?
+  queueId                 String?
+  routingReason           String?
+  assigneeId              String?
+  slaPolicyId             String?
+  firstResponseDueAt      DateTime?
+  resolutionDueAt         DateTime?
+  firstRespondedAt        DateTime?
+  resolvedAt              DateTime?
+  closedAt                DateTime?
+  pausedAt                DateTime?
+  firstResponseBreachedAt DateTime?
+  resolutionBreachedAt    DateTime?
+  reopenCount             Int           @default(0)
+  csatScore               Int?
+  csatComment             String?
+  csatRecordedAt          DateTime?
+  createdById             String?
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+  workspace               Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  queue                   SupportQueue? @relation(fields: [queueId], references: [id], onDelete: SetNull)
+  slaPolicy               SlaPolicy?    @relation(fields: [slaPolicyId], references: [id], onDelete: SetNull)
+  notes                   CaseNote[]
+
+  @@unique([workspaceId, reference])
+  @@index([workspaceId, status, priority])
+  @@index([workspaceId, assigneeId, status])
+  @@index([workspaceId, queueId, status])
+  @@index([status, firstResponseDueAt])
+  @@index([status, resolutionDueAt])
+  @@index([workspaceId, conversationId])
+  @@map("support_cases")
+}
+
+/// Internal collaboration notes and customer-visible replies on a case.
+model CaseNote {
+  id          String             @id @default(cuid())
+  workspaceId String
+  caseId      String
+  authorId    String?
+  visibility  CaseNoteVisibility @default(INTERNAL)
+  body        String
+  createdAt   DateTime           @default(now())
+  workspace   Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  supportCase SupportCase        @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, caseId, createdAt])
+  @@map("case_notes")
 }

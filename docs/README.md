@@ -17,6 +17,7 @@ This portal distinguishes implemented behavior from simulation, configuration, a
 - [Overview](architecture/overview.md)
 - [System context](architecture/system-context.md)
 - [Customer operations](architecture/customer-operations.md)
+- [Support cases and SLA](architecture/support-cases-and-sla.md)
 - [Conversation model](architecture/conversation-model.md)
 - [Orchestration](architecture/orchestration.md)
 - [Telephony](architecture/telephony.md)
