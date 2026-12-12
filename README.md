@@ -3,82 +3,92 @@
 
 # VoxDesk
 
-### AI Customer Operations Infrastructure
-
-Turn customer conversations into controlled, tenant-scoped CRM, scheduling, follow-up, campaign, and handoff operations—without giving a language model direct authority over business state.
-
-[Demo](https://vox-desk.vercel.app/demo) · [Architecture](docs/architecture/overview.md) · [Security](docs/security/overview.md) · [Documentation](docs/README.md) · [Quickstart](#local-development)
+### The AI front desk that answers every customer, books the work, and makes sure nothing is left unresolved
 
 [![VoxDesk CI](https://github.com/arslanvuzmal/VoxCircuit/actions/workflows/ci.yml/badge.svg)](https://github.com/arslanvuzmal/VoxCircuit/actions/workflows/ci.yml)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-111827?logo=nextdotjs)](https://nextjs.org/)
 [![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-2563eb?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)](docker-compose.yml)
-[![73 test files](https://img.shields.io/badge/test_files-73-059669)](#what-the-test-suite-protects)
+[![78 test files](https://img.shields.io/badge/test_files-78-059669)](#what-the-test-suite-protects)
 [![MIT](https://img.shields.io/badge/license-MIT-0f172a)](LICENSE)
+
+[Demo](https://vox-desk.vercel.app/demo) · [Documentation](docs/README.md) · [For engineers](#for-engineers)
+
 </div>
+
+## The problem
+
+Service businesses lose money in the gaps between conversations:
+
+- **Calls and messages go unanswered** after hours, at lunch, or when every line is busy, and the customer books with a competitor.
+- **Requests are taken but never finished.** "Someone will call you back" has no owner and no deadline.
+- **Urgent issues wait in the same line as routine ones.** Nobody notices until the customer complains.
+- **Most AI chatbots only talk.** The ones that can act on your systems (book, update, cancel) can also do it wrongly, for the wrong customer, or twice.
+
+## What VoxDesk does
+
+| Before                              | With VoxDesk                                                                                                   |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Missed calls and unanswered chats   | An AI agent answers web chat, web voice and phone, in the customer's language                                  |
+| Bookings taken on paper or lost     | Appointments checked against availability and booked into the calendar                                         |
+| "We'll call you back" with no owner | Every open request becomes a case with an owner, a priority and an SLA deadline                                |
+| Urgent issues found too late        | Triage flags outages, refunds and angry customers; overdue cases are escalated automatically                   |
+| Leads lost between channels         | Contacts, leads and opportunities created in the CRM from the conversation                                     |
+| No idea if customers are happy      | CSAT, SLA compliance, response times and reopen rate in one report                                             |
+| AI acting without control           | The AI can only _request_ actions; the system checks permission, policy and duplicates before anything changes |
+
+**Industry presets included:** healthcare clinics, home services, real estate, legal intake and B2B services.
+
+## How it works
+
+```mermaid
+flowchart LR
+    C[Customer: phone, web voice, web chat] --> A[AI agent]
+    A -->|requests an action| G{Policy and permission checks}
+    G -->|allowed| O[Booking, CRM update, follow-up]
+    G -->|risky| H[Human approval]
+    A -->|needs a person| K[Support case with owner and SLA]
+    K --> Q[Skill-based queue]
+    Q --> R[Resolved, CSAT recorded]
+```
+
+1. **Answer.** The AI agent handles the conversation on any channel and collects what the business needs.
+2. **Act safely.** Bookings, CRM updates and follow-ups go through checks for workspace, permission, policy and duplicates. Risky actions wait for a human.
+3. **Own the rest.** Anything that needs a person becomes a case, routed to the right team, with a deadline that counts your real opening hours.
+4. **Measure.** SLA compliance, response and resolution times, reopen rate and customer satisfaction.
+
+## What it is worth: work it out with your own numbers
+
+| Your input                            | Example                             |
+| ------------------------------------- | ----------------------------------- |
+| Calls or chats missed per week        | 25                                  |
+| Share of those that would have booked | 30 %                                |
+| Average value of a booking            | €120                                |
+| Revenue currently lost per month      | 25 × 0.30 × €120 × 4.3 ≈ **€3,870** |
+
+The same arithmetic works with your own figures. Nothing in this repository claims results for a business that has not measured them.
+
+## What is live and what needs activation
+
+| Capability                                                                     | State                                                      |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Web chat and web voice agent, CRM records, bookings, follow-ups, handoffs      | Implemented                                                |
+| Support cases, queues, SLA clocks and breach escalation, CSAT, support metrics | Implemented (API; dashboard view planned)                  |
+| Policy checks, human approvals, duplicate protection, audit trail              | Implemented                                                |
+| Outbound campaigns with consent, suppression and calling windows               | Implemented                                                |
+| Phone calls on your own numbers (Telnyx)                                       | Activation-required: needs your Telnyx account and numbers |
+| Email and contact-form intake, external helpdesk sync                          | Planned                                                    |
+
+---
+
+## For engineers
 
 > **The model may propose. The domain system decides. The domain service mutates.**
 >
-> Language-model output is treated as a request for authority—not authority itself.
+> Language-model output is treated as a request for authority, not authority itself.
 
-VoxDesk is the public product name. The source repository remains [`arslanvuzmal/VoxCircuit`](https://github.com/arslanvuzmal/VoxCircuit), so clone paths and CI links intentionally use `VoxCircuit`.
-
-## Contents
-
-- [Why VoxDesk](#why-voxdesk)
-- [How VoxDesk works](#how-voxdesk-works)
-- [Customer operations map](#customer-operations-map)
-- [System architecture](#system-architecture)
-- [Canonical conversations](#canonical-conversations)
-- [Authorized business actions](#authorized-business-actions)
-- [Policy, approval, and idempotency](#policy-approval-and-idempotency)
-- [CRM and operational state](#crm-and-operational-state)
-- [Voice, telephony, and simulation](#voice-telephony-and-simulation)
-- [Campaign controls](#campaign-controls)
-- [Audit and supervised quality](#audit-and-supervised-quality)
-- [Security model](#security-model)
-- [Data architecture](#data-architecture)
-- [Product surfaces](#product-surfaces)
-- [Technical specifications](#technical-specifications)
-- [Testing](#what-the-test-suite-protects)
-- [Deployment](#deployment-architecture)
-- [Local development](#local-development)
-- [Design principles](#design-principles)
-- [Documentation](#documentation-map)
-
-## How VoxDesk works
-
-A customer enters through phone, web voice, or authenticated web text. Channel-specific transport is normalized around one `Conversation`; phone activity also receives a `Call` projection. VoxDesk then resolves the workspace and customer context, routes the interaction to a bounded specialist, and lets the agent request—not perform—a business operation.
-
-1. Resolve the authenticated workspace, business, contact, agent, channel, direction, and language.
-2. Persist or resume the canonical `Conversation` and its compact `ConversationState`.
-3. Interpret intent and select a scoped specialist such as scheduling, qualification, support, or escalation.
-4. Receive a proposed tool call from the conversational layer.
-5. Validate the tool schema and verify a signed, short-lived `ConversationContext`.
-6. Re-resolve the conversation and every tenant-owned resource from the database.
-7. Evaluate session-aware policy as `ALLOW`, `DENY`, or `ESCALATE`.
-8. For escalated work, require an authorized human decision bound to the payload fingerprint.
-9. Check the semantic operation fingerprint and return a previous safe result when the same action already succeeded.
-10. Execute an authorized mutation through a domain service inside a serializable transaction.
-11. Persist the operational result and safe audit evidence.
-12. Reconcile asynchronous provider events into canonical state.
-13. Feed recorded outcomes into evaluation and human-supervised release controls.
-
-<p align="center">
-  <img src="docs/readme-assets/conversation-lifecycle.svg" alt="Animated conversation lifecycle from customer request to audited business operation" width="100%" />
-</p>
-
-### Customer view vs. operations view
-
-| Customer view                          | VoxDesk view                                                  |
-| -------------------------------------- | ------------------------------------------------------------- |
-| “Schedule a consultation for Tuesday.” | Authenticated workspace and canonical conversation            |
-| Appointment confirmation               | Customer, agent, language, availability, and channel context  |
-| One coherent response                  | Proposed `book_appointment` tool call                         |
-| —                                      | Schema validation and signed-context verification             |
-| —                                      | `ALLOW`, `DENY`, or `ESCALATE` policy decision                |
-| —                                      | Fingerprint lookup and execute-once semantics                 |
-| —                                      | Appointment, conversation state, and audit evidence persisted |
+<details>
+<summary><strong>Architecture, security model, data model, testing and local setup</strong></summary>
 
 ## Why VoxDesk
 
@@ -112,6 +122,7 @@ flowchart TB
   VD --> OUT[Outreach]
   VD --> CTRL[Control]
   VD --> Q[Operations and quality]
+  VD --> SUP[Support]
 
   CX --> Phone[Phone]
   CX --> Voice[Web voice]
@@ -129,6 +140,9 @@ flowchart TB
   Q --> Handoffs[Handoffs]
   Q --> Audit[Audit]
   Q --> Evaluation[Evaluation and releases]
+  SUP --> Cases[Cases and queues]
+  SUP --> SLA[SLA clocks and breaches]
+  SUP --> CSAT[CSAT and metrics]
 ```
 
 ### Core capabilities
@@ -144,6 +158,7 @@ flowchart TB
 | Providers    | ElevenLabs conversational boundary, Telnyx PSTN/SIP boundary, explicit simulation provider                   | External services remain adapters rather than the source of business truth. |
 | Reliability  | Provider-event inbox, background jobs, bounded retries, reconciliation, and correlation IDs                  | Asynchronous delivery becomes inspectable state.                            |
 | Quality      | Evaluations, observations, proposals, candidates, canaries, promotions, and rollback records                 | Improvement is reviewed and gated rather than silently self-modifying.      |
+| Support      | Cases, triage, skill queues, assignment, notes, business-hours SLA clocks, breach sweep, CSAT, metrics       | Every unresolved customer issue has an owner, a deadline, and evidence.     |
 
 ## System architecture
 
@@ -343,6 +358,10 @@ VoxDesk persists business state independently from the conversational provider.
 ### Scheduling, work, and handoff
 
 Scheduling tools check availability before creating or modifying appointments and persist the conversation relationship. Tasks, callbacks, and follow-ups convert a customer turn into owned work. A handoff is a record with requested, initiated, and provider-confirmed state; live transfer is not presented as complete merely because the model requested it.
+
+### Support cases and SLA
+
+Conversations that need follow-up become support cases with a priority (and the reasons for it), a skill-matched queue, an owner, and SLA clocks that count business minutes in the workspace's time zone and holidays. Waiting on the customer pauses the resolution clock. A secured worker sweep records each breach once, raises an `SLA_BREACH` notification, and escalates priority. See [Support cases and SLA](docs/architecture/support-cases-and-sla.md).
 
 ### Leads and opportunities
 
@@ -864,6 +883,18 @@ VoxCircuit/
 | [Local development](docs/guides/local-development.md)              | Prerequisites, setup, and verification                                                 |
 | [Live-provider activation](docs/guides/activate-live-telephony.md) | Authorized Telnyx and ElevenLabs activation procedure                                  |
 | [Architecture decisions](docs/adr/README.md)                       | Canonical conversation, provider, simulation, authorization, tenancy, and quality ADRs |
+
+</details>
+
+---
+
+<div align="center">
+
+**Want VoxDesk answering your customers and running your support desk?**
+
+[Work with me → arslanvuzmallone.com](https://arslanvuzmallone.com)
+
+</div>
 
 ## Contributing, security, and license
 

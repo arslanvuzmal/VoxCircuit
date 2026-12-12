@@ -11,6 +11,8 @@ VoxDesk API routes are application boundaries, not a broad public SDK. Stable cu
 | CRM            | `/api/calls`, `/api/leads`, `/api/opportunities`       | Tenant-scoped operational records                                               |
 | Scheduling     | `/api/appointments`, `/api/calendar/*`                 | Authorization and provider-confirmed actions                                    |
 | Improvement    | `/api/improvement/*`                                   | Permissioned lifecycle gates                                                    |
+| Support        | `/api/support/*`                                       | Workspace-scoped cases, notes, queues, SLA policies, metrics; `cases:*` perms   |
+| Workers        | `/api/internal/*`                                      | `INTERNAL_API_SECRET` bearer token only; outbound queue and SLA sweep           |
 | Health         | `/api/health/*`                                        | Sanitized readiness only                                                        |
 | Webhooks       | `/api/webhooks/telnyx/*`, `/api/webhooks/elevenlabs/*` | Provider signature verification; never browser authorization                    |
 

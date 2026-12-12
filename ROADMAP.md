@@ -12,9 +12,9 @@ This roadmap describes capability maturity, not promised dates. Checked items ar
 
 ## Customer operations
 
-- [ ] First-class support Case/Ticket domain
-- [ ] Human queues, ownership, and collaborative internal notes
-- [ ] SLA policies and breach operations
+- [x] First-class support Case/Ticket domain (API and domain; dashboard UI planned)
+- [x] Human queues, ownership, and collaborative internal notes
+- [x] SLA policies and breach operations (business-hours clocks, pause on customer wait, breach sweep and escalation)
 - [ ] Expanded Customer 360 timeline for cases and commitments
 
 ## Omnichannel
@@ -27,8 +27,10 @@ This roadmap describes capability maturity, not promised dates. Checked items ar
 
 ## Quality and integrations
 
-- [ ] Published QA scorecards and resolution-effectiveness reporting
-- [ ] Customer feedback/CSAT workflow
+- [x] Resolution-effectiveness reporting (SLA compliance, response and resolution times, reopen rate, CSAT)
+- [ ] Published QA scorecards
+- [x] Customer feedback/CSAT recording on resolved cases
+- [ ] Automated CSAT survey delivery
 - [ ] Verified external CRM, calendar, and helpdesk adapters as customer needs require
 
 ## Live telephony
